@@ -69,7 +69,7 @@ op read "op://OpenClaw Secrets/openclaw-discord/credential"
 
 **Symptom:** Persistent macOS TCC dialog about `op` accessing data, especially after reboot or gateway restart.
 
-**Cause:** One or more of the 4 TCC-prevention env vars is missing from the `op` execution context. The most common culprit is `OP_LOAD_DESKTOP_APP_SETTINGS` not being set to `false`, which causes `op` to `lstat` the Group Containers directory.
+**Cause:** One or more of the 4 headless env vars is missing from the `op` execution context. Most common: `OP_LOAD_DESKTOP_APP_SETTINGS` not `false`, so `op` touches Group Containers / desktop settings.
 
 **Fix:** Ensure all 4 vars are present in three places:
 

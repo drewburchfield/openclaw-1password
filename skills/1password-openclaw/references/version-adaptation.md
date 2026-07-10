@@ -7,7 +7,7 @@ This plugin was authored against OpenClaw 2026.3.2 and 1Password CLI 2.18+. Both
 These principles hold regardless of OpenClaw version:
 
 1. **Zero plaintext secrets in config files.** The config file should contain references (SecretRef objects or `${VAR}` strings), never actual credential values.
-2. **Env var file for 1Password auth.** Store `OP_SERVICE_ACCOUNT_TOKEN` and TCC-prevention vars in `~/.openclaw/.env` (chmod 600) rather than environment variables that get clobbered by OpenClaw config management.
+2. **Env var file for 1Password auth.** Store `OP_SERVICE_ACCOUNT_TOKEN` and the headless desktop-side-effect vars in `~/.openclaw/.env` (chmod 600) rather than env that OpenClaw config management can clobber.
 3. **Exec provider as the extension point.** OpenClaw's exec provider pattern is the official, long-term model for external secret managers. No first-party 1Password integration is planned.
 4. **Direct op calls.** Each provider calls `op read` directly with `jsonOnly: false`. No custom resolver script needed.
 5. **TCC prevention in headless contexts.** Four env vars (`OP_SERVICE_ACCOUNT_TOKEN`, `OP_BIOMETRIC_UNLOCK_ENABLED=false`, `OP_NO_AUTO_SIGNIN=true`, `OP_LOAD_DESKTOP_APP_SETTINGS=false`) must be set wherever `op` runs without a terminal.
@@ -61,7 +61,7 @@ op service-account --help 2>/dev/null
 |------|--------------|--------|
 | `op read` syntax | Flag changes, output format | Provider `args` arrays may need updating |
 | Service accounts | Authentication flow changes | Token file format or creation process may change |
-| TCC behavior | New env vars or changed defaults | The 4 TCC vars may need additions or removals |
+| TCC / headless behavior | New env vars or changed defaults | The 4 headless vars may need additions or removals |
 | Connect server | 1Password Connect as alternative to CLI | May offer a socket-based approach instead of CLI calls |
 
 ## Adaptation Strategies

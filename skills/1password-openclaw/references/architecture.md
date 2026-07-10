@@ -14,7 +14,7 @@ The new approach calls `op` directly. One provider per secret, `jsonOnly: false`
 | `op-resolver.sh` reads JSON on stdin, calls `op read` in a loop | `op read "op://..."` called directly by OpenClaw |
 | `launch-gateway.sh` resolves gateway token before exec | Plist EnvironmentVariables resolves gateway token |
 | 2 custom scripts to maintain | 0 custom scripts |
-| `passEnv: ["HOME"]` | `passEnv` includes 4 TCC-prevention env vars |
+| `passEnv: ["HOME"]` | `passEnv` includes the 4 headless env vars |
 
 ## Per-Secret Provider Pattern
 
@@ -60,18 +60,18 @@ And the corresponding SecretRef on the credential field:
 
 Repeat for each secret. The provider name should be descriptive (e.g., `voyage-api-key`, `brave-search-key`).
 
-## The 4 TCC-Prevention Env Vars
+## The 4 headless env vars
 
-macOS Transparency, Consent, and Control (TCC) can trigger permission dialogs when `op` runs headlessly in a LaunchAgent context. Four env vars prevent this completely.
+When `op` runs without a TTY (LaunchAgent, SecretRef exec, sanitized runners), it can still touch the desktop app. That causes biometric/app prompts and macOS TCC ("access data from other apps"). Set all four wherever `op` runs.
 
-| Env var | Value | Why it matters |
-|---|---|---|
-| `OP_SERVICE_ACCOUNT_TOKEN` | `ops_eyJ...` | Authenticates the service account. Without it, `op` tries interactive signin. |
-| `OP_BIOMETRIC_UNLOCK_ENABLED` | `false` | Prevents `op` from trying Native Messaging to the 1Password desktop app. That IPC triggers TCC prompts. |
-| `OP_NO_AUTO_SIGNIN` | `true` | Suppresses the "sign in to continue" flow that pops up when the token is missing or expired. |
-| `OP_LOAD_DESKTOP_APP_SETTINGS` | `false` | Prevents `op` from calling `lstat` on `~/Library/Group Containers/`, which triggers a TCC dialog about accessing data from other apps. This is the sneakiest one. |
+| Env var | Value | Why | Provenance |
+|---|---|---|---|
+| `OP_SERVICE_ACCOUNT_TOKEN` | `ops_eyJ...` | SA auth; without it `op` tries interactive signin | Official env-vars list |
+| `OP_BIOMETRIC_UNLOCK_ENABLED` | `false` | Turns app/biometric integration off | Official env-vars + app-integration docs |
+| `OP_NO_AUTO_SIGNIN` | `true` | Blocks "sign in to continue" / account-add prompts | In `op` binary; not on public env-vars page |
+| `OP_LOAD_DESKTOP_APP_SETTINGS` | `false` | Skips desktop settings / Group Containers (main TCC fix) | In `op` binary; 1Password staff (community, undocumented control) |
 
-All four must be set in any context where `op` runs headlessly: the LaunchAgent plist `EnvironmentVariables`, the `~/.openclaw/.env` file, and the `passEnv` array on each provider.
+Must be present in: `~/.openclaw/.env`, LaunchAgent plist `EnvironmentVariables`, and each provider `passEnv`.
 
 ## Env Var Injection via ~/.openclaw/.env
 
@@ -108,7 +108,7 @@ This is the one `${VAR}` reference remaining in the config. It's vulnerable to p
 
 ## File-Backed Token
 
-The `OP_SERVICE_ACCOUNT_TOKEN` value lives in `~/.openclaw/.env` (chmod 600). This is outside OpenClaw's config management, so nothing OpenClaw does can overwrite it. The same file also carries the three TCC-prevention vars.
+The `OP_SERVICE_ACCOUNT_TOKEN` value lives in `~/.openclaw/.env` (chmod 600). This is outside OpenClaw's config management, so nothing OpenClaw does can overwrite it. The same file also carries the other three headless env vars.
 
 For backward compatibility, `~/.openclaw/.op-token` is also supported. The setup script creates `.env` as the primary source.
 

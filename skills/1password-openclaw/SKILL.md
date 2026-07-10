@@ -1,7 +1,7 @@
 ---
 name: 1password-openclaw
 description: This skill provides guided setup, diagnosis, and repair for securing OpenClaw with 1Password service accounts and SecretRef exec providers. Triggers when users ask to "set up 1Password with OpenClaw", "fix OpenClaw secrets", "repair OpenClaw gateway", "secure OpenClaw after update", "migrate from ${VAR} to SecretRef", "debug OpenClaw secret resolution", "configure SecretRef exec provider", or reference openclaw-1p-setup.sh, gateway token issues, the gateway.auth.token exception, TCC prompts from op, or durable secret management after OpenClaw updates.
-version: 2.0.0
+version: 2.0.1
 ---
 
 # OpenClaw + 1Password Integration Skill
@@ -23,7 +23,7 @@ Provide guided setup, diagnosis, adaptation, and repair for securing OpenClaw wi
 - Env vars in `~/.openclaw/.env` (chmod 600) are durable because they live outside OpenClaw's config management
 - The `gateway.auth.token` exception may eventually be resolved (#29183); check before assuming it still applies
 - The exec provider pattern is OpenClaw's intended extension point for external secret managers
-- Four TCC-prevention env vars must be set wherever `op` runs headlessly
+- Four headless env vars must be set wherever `op` runs (token + biometric off + no auto signin + no desktop settings)
 
 For detailed version adaptation guidance, consult `references/version-adaptation.md`.
 
@@ -35,7 +35,7 @@ Each secret gets its own provider entry that calls `op read` directly. No custom
 
 | File | Purpose |
 |---|---|
-| `~/.openclaw/.env` | 1Password env vars: token + 3 TCC-prevention vars (chmod 600) |
+| `~/.openclaw/.env` | 1Password headless block: token + 3 desktop-side-effect vars (chmod 600) |
 | `~/.openclaw/openclaw.json` | Config with per-secret providers and SecretRef objects |
 
 **Deprecated files (no longer needed):**
@@ -68,7 +68,7 @@ Read the current config to understand what secrets exist and their current state
 - Check if `~/.openclaw/bin/op-resolver.sh` exists (indicates old architecture, needs migration)
 - Compare the config structure against what this skill expects; flag any new or renamed fields
 
-For detailed architecture, design decisions, the 4 TCC-prevention env vars, cross-platform setup, and manual step-by-step instructions, consult `references/architecture.md`.
+For architecture, the 4 headless env vars (with provenance), cross-platform setup, and manual steps, see `references/architecture.md`.
 
 ### 2. Adapt Scripts to the Local Environment
 
@@ -148,7 +148,7 @@ All paths must be absolute. Adapt `command` and `trustedDirs` to the user's syst
 1. **Never store actual secret values in openclaw.json.** Only SecretRef objects or `${VAR}` references.
 2. **The `.env` file must be chmod 600.** Verify after any operation that touches it.
 3. **gateway.auth.token cannot use SecretRef (as of 2026.3.2).** Always use `${OPENCLAW_GATEWAY_TOKEN}` for this field. Check if this restriction has been lifted in the user's version (#29183).
-4. **Always set all 4 TCC-prevention env vars in headless contexts.** `OP_SERVICE_ACCOUNT_TOKEN`, `OP_BIOMETRIC_UNLOCK_ENABLED=false`, `OP_NO_AUTO_SIGNIN=true`, `OP_LOAD_DESKTOP_APP_SETTINGS=false`.
+4. **Always set the full headless block wherever `op` runs.** `OP_SERVICE_ACCOUNT_TOKEN`, `OP_BIOMETRIC_UNLOCK_ENABLED=false`, `OP_NO_AUTO_SIGNIN=true`, `OP_LOAD_DESKTOP_APP_SETTINGS=false`.
 5. **After `openclaw gateway install` or `openclaw update`:** Always run repair. The plist gets regenerated.
 6. **Test op read before modifying config.** Run `source ~/.openclaw/.env && op read "op://..."` and verify it returns values.
 7. **When the user's version differs from 2026.3.2:** Verify assumptions before applying changes. The spirit (zero plaintext, file-backed token, direct op calls) matters more than specific field names or CLI flags.

@@ -142,14 +142,14 @@ ls -la ~/.openclaw/.env
 # Should show: -rw-------
 ```
 
-**Why these 4 vars?**
+**Why these 4 vars?** (full provenance in `architecture.md`)
 
 | Var | Purpose |
 |-----|---------|
-| `OP_SERVICE_ACCOUNT_TOKEN` | Auth for the service account |
-| `OP_BIOMETRIC_UNLOCK_ENABLED=false` | Prevents `op` from trying Native Messaging to the desktop app (triggers TCC) |
-| `OP_NO_AUTO_SIGNIN=true` | Suppresses interactive signin prompts |
-| `OP_LOAD_DESKTOP_APP_SETTINGS=false` | Prevents `op` from `lstat`-ing Group Containers (triggers TCC) |
+| `OP_SERVICE_ACCOUNT_TOKEN` | SA auth (official) |
+| `OP_BIOMETRIC_UNLOCK_ENABLED=false` | App/biometric integration off (official) |
+| `OP_NO_AUTO_SIGNIN=true` | No interactive signin prompts (in `op` binary) |
+| `OP_LOAD_DESKTOP_APP_SETTINGS=false` | Skip desktop settings / Group Containers; main TCC fix (in `op` binary) |
 
 > **Why a file instead of environment variables in the plist?** The plist also needs these vars (see Step 6). But the file is the source of truth because it's outside OpenClaw's config management. Nothing OpenClaw does can overwrite it.
 
@@ -393,7 +393,7 @@ When OpenClaw regenerates the plist, it resets everything: node path, env vars, 
 
 ### The biometric unlock prompt
 
-If you see macOS prompting *"op would like to access data from other apps"*, one of the 4 TCC-prevention vars is missing. Check all three places: `~/.openclaw/.env`, the plist EnvironmentVariables, and the provider `passEnv` arrays.
+If you see macOS prompting *"op would like to access data from other apps"*, one of the 4 headless env vars is missing. Check all three places: `~/.openclaw/.env`, the plist EnvironmentVariables, and the provider `passEnv` arrays.
 
 ### `openclaw doctor` and the gateway token
 
@@ -484,7 +484,7 @@ op read "op://OpenClaw Secrets/openclaw-gateway/credential"
 `OP_SERVICE_ACCOUNT_TOKEN` is missing from the execution context. Check the plist EnvironmentVariables and the provider `passEnv` array.
 
 **"op would like to access data from other apps":**
-One of the 4 TCC-prevention vars is missing. Check `~/.openclaw/.env`, the plist, and the `passEnv` arrays.
+One of the 4 headless env vars is missing. Check `~/.openclaw/.env`, the plist, and the `passEnv` arrays.
 
 **Gateway shows "unreachable" but LaunchAgent says "running":**
 The process is crash-looping. Check the error log. This usually means `op` can't reach 1Password (network issue or expired token).
