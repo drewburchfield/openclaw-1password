@@ -808,30 +808,36 @@ cmd_setup() {
   # --- Naming convention ---
   step "5" "Migrating secrets to 1Password"
 
-  # Map config paths to 1Password item names and provider names
-  declare -A PATH_TO_ITEM_NAME=(
-    ["channels.discord.token"]="openclaw-discord"
-    ["channels.bluebubbles.password"]="openclaw-bluebubbles"
-    ["channels.telegram.token"]="openclaw-telegram"
-    ["channels.slack.botToken"]="openclaw-slack"
-    ["gateway.auth.token"]="openclaw-gateway"
-    ["agents.defaults.memorySearch.remote.apiKey"]="openclaw-voyage"
-    ["messages.tts.openai.apiKey"]="openclaw-openai-tts"
-    ["talk.apiKey"]="openclaw-elevenlabs"
-    ["tools.web.search.apiKey"]="openclaw-brave-search"
-  )
+  # Map config paths to 1Password item and provider names. A case lookup
+  # keeps this working on the macOS system bash (3.2), which has no
+  # associative arrays.
+  path_to_item_name() {
+    case "$1" in
+      channels.discord.token) echo "openclaw-discord" ;;
+      channels.bluebubbles.password) echo "openclaw-bluebubbles" ;;
+      channels.telegram.token) echo "openclaw-telegram" ;;
+      channels.slack.botToken) echo "openclaw-slack" ;;
+      gateway.auth.token) echo "openclaw-gateway" ;;
+      agents.defaults.memorySearch.remote.apiKey) echo "openclaw-voyage" ;;
+      messages.tts.openai.apiKey) echo "openclaw-openai-tts" ;;
+      talk.apiKey) echo "openclaw-elevenlabs" ;;
+      tools.web.search.apiKey) echo "openclaw-brave-search" ;;
+    esac
+  }
 
-  declare -A PATH_TO_PROVIDER_NAME=(
-    ["channels.discord.token"]="discord-token"
-    ["channels.bluebubbles.password"]="bluebubbles-password"
-    ["channels.telegram.token"]="telegram-token"
-    ["channels.slack.botToken"]="slack-token"
-    ["gateway.auth.token"]="gateway-token"
-    ["agents.defaults.memorySearch.remote.apiKey"]="voyage-api-key"
-    ["messages.tts.openai.apiKey"]="openai-tts-key"
-    ["talk.apiKey"]="elevenlabs-key"
-    ["tools.web.search.apiKey"]="brave-search-key"
-  )
+  path_to_provider_name() {
+    case "$1" in
+      channels.discord.token) echo "discord-token" ;;
+      channels.bluebubbles.password) echo "bluebubbles-password" ;;
+      channels.telegram.token) echo "telegram-token" ;;
+      channels.slack.botToken) echo "slack-token" ;;
+      gateway.auth.token) echo "gateway-token" ;;
+      agents.defaults.memorySearch.remote.apiKey) echo "voyage-api-key" ;;
+      messages.tts.openai.apiKey) echo "openai-tts-key" ;;
+      talk.apiKey) echo "elevenlabs-key" ;;
+      tools.web.search.apiKey) echo "brave-search-key" ;;
+    esac
+  }
 
   load_env
 
@@ -847,7 +853,7 @@ cmd_setup() {
     [ "$stype" = "secretref" ] && continue
 
     # Determine item name
-    local item_name="${PATH_TO_ITEM_NAME[$path]:-}"
+    local item_name="$(path_to_item_name "$path")"
     if [ -z "$item_name" ]; then
       # For dynamic paths like skills.entries.goplaces.apiKey
       local leaf
@@ -856,7 +862,7 @@ cmd_setup() {
     fi
 
     # Determine provider name
-    local provider_name="${PATH_TO_PROVIDER_NAME[$path]:-}"
+    local provider_name="$(path_to_provider_name "$path")"
     if [ -z "$provider_name" ]; then
       # Derive from item name
       provider_name="$(echo "$item_name" | sed 's/^openclaw-//')-key"
@@ -904,7 +910,7 @@ cmd_setup() {
     [ "$path" = "gateway.auth.token" ] && continue
     local stype="${secret_types[$i]}"
     [ "$stype" = "secretref" ] && continue
-    local item_name="${PATH_TO_ITEM_NAME[$path]:-}"
+    local item_name="$(path_to_item_name "$path")"
     [ -z "$item_name" ] && continue
     test_ref="op://$vault_name/$item_name/credential"
     break

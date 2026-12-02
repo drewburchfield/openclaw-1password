@@ -1,6 +1,6 @@
 {
   "name": "openclaw-1password",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Secure OpenClaw with 1Password service accounts using direct-op SecretRef exec providers. Includes setup automation, environment diagnosis, and repair tools.",
   "author": {
     "name": "Drew Burchfield",
