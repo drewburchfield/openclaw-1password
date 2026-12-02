@@ -48,14 +48,14 @@ err()   { echo -e "${RED}ERR${RESET} $1"; }
 step()  { echo -e "\n${BOLD}[$1]${RESET} $2"; }
 dim()   { echo -e "${DIM}    $1${RESET}"; }
 
-ask() {
+ask() {  # prompt on stderr so $(ask ...) captures only the answer
   local prompt="$1" default="${2:-}"
   if [ -n "$default" ]; then
-    echo -en "${BLUE} ?${RESET} ${prompt} [${default}]: "
+    echo -en "${BLUE} ?${RESET} ${prompt} [${default}]: " >&2
     read -r answer
     echo "${answer:-$default}"
   else
-    echo -en "${BLUE} ?${RESET} ${prompt}: "
+    echo -en "${BLUE} ?${RESET} ${prompt}: " >&2
     read -r answer
     echo "$answer"
   fi
